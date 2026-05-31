@@ -84,6 +84,7 @@ const state = {
   source: "empty",
   currency: "AUD",
 };
+let searchDebounceTimer = null;
 
 const refs = {
   bankSelect: document.getElementById("bankSelect"),
@@ -155,8 +156,11 @@ function bindEvents() {
   });
 
   refs.searchInput.addEventListener("input", () => {
-    state.search = refs.searchInput.value.trim().toLowerCase();
-    recompute();
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      state.search = refs.searchInput.value.trim().toLowerCase();
+      recompute();
+    }, 180);
   });
 
   refs.csvFile.addEventListener("change", async (e) => {
@@ -263,6 +267,9 @@ function hydrateFromTransactions(transactions) {
 
   const accountIds = Object.keys(state.allByAccount);
   if (!accountIds.length) return false;
+  accountIds.forEach((accountId) => {
+    state.allByAccount[accountId] = (state.allByAccount[accountId] || []).map(categorizeTransaction);
+  });
   if (seenBanks.westpac && !seenBanks.citibank) state.bankId = "westpac";
   else if (seenBanks.citibank) state.bankId = "citibank";
   state.accountId = accountIds[0];
@@ -775,7 +782,7 @@ function syncDateDefaults() {
 }
 
 function recompute() {
-  const txns = (state.allByAccount[state.accountId] || []).map((t) => categorizeTransaction(t));
+  const txns = state.allByAccount[state.accountId] || [];
   if (!txns.length) {
     state.filtered = [];
     refs.rowCount.textContent = "0 rows";
@@ -798,11 +805,15 @@ function recompute() {
   const dateScoped = txns.filter((t) => t.date >= from && t.date <= to);
   let filtered = dateScoped.slice();
 
+  for (let i = 0; i < filtered.length; i++) {
+    const t = filtered[i];
+    if (!t._searchText) {
+      t._searchText = [t.description, t.category, t.subCategory, t.counterparty, (t.tags || []).join(" ")].join(" ").toLowerCase();
+    }
+  }
+
   if (state.search) {
-    filtered = filtered.filter((t) => {
-      const hay = [t.description, t.category, t.subCategory, t.counterparty, (t.tags || []).join(" ")].join(" ").toLowerCase();
-      return hay.includes(state.search);
-    });
+    filtered = filtered.filter((t) => t._searchText.includes(state.search));
   }
 
   const chrono = dateScoped.slice().sort((a, b) => compareChronological(a, b, state.bankId));
