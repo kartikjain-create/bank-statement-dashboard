@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citibank Statement Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <h1>Bank Statement Analysis Dashboard</h1>
+      <p>Track cash movement from opening to closing balance</p>
+    </header>
+
+    <section class="filter-bar card">
+      <div class="field">
+        <label for="bankSelect">Bank</label>
+        <select id="bankSelect"></select>
+      </div>
+      <div class="field">
+        <label for="accountSelect">Account</label>
+        <select id="accountSelect"></select>
+      </div>
+      <div class="field">
+        <label for="fromDate">From</label>
+        <input type="date" id="fromDate" />
+      </div>
+      <div class="field">
+        <label for="toDate">To</label>
+        <input type="date" id="toDate" />
+      </div>
+      <div class="field search">
+        <label for="searchInput">Search Ledger</label>
+        <input type="text" id="searchInput" placeholder="Search description, counterparty, category..." />
+      </div>
+      <button id="exportBtn" class="btn">Export CSV</button>
+    </section>
+
+    <section class="card upload-bar">
+      <div class="field">
+        <label for="csvFile">Load Bank Statement CSV</label>
+        <input type="file" id="csvFile" accept=".csv,text/csv" />
+      </div>
+      <div class="field">
+        <button id="loadLatestBtn" class="btn ghost" type="button">Load Latest Westpac Set</button>
+        <input id="syncFilesInput" type="file" accept=".csv,.json,application/json,text/csv" multiple style="display:none" />
+      </div>
+      <small id="dataStatus">Using mock Citibank data. Upload your file to switch to real statement data.</small>
+      <small id="manifestStatus"></small>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="split-layout">
+      <article class="card breakdown-card">
+        <h2>Inflows Breakdown</h2>
+        <div id="inflowBreakdown" class="category-list"></div>
+      </article>
+      <article class="card breakdown-card">
+        <h2>Outflows Breakdown</h2>
+        <div id="outflowBreakdown" class="category-list"></div>
+      </article>
+    </section>
+
+    <section class="card ledger-wrap">
+      <div class="section-header">
+        <h2>Full Bank Statement</h2>
+        <small id="rowCount"></small>
+      </div>
+      <div class="table-scroll">
+        <table id="ledgerTable">
+          <thead>
+            <tr>
+              <th data-key="date">Date</th>
+              <th data-key="description">Description</th>
+              <th data-key="debit">Debit</th>
+              <th data-key="credit">Credit</th>
+              <th data-key="balance">Balance</th>
+              <th data-key="category">Category</th>
+              <th data-key="subCategory">Sub-Category</th>
+              <th data-key="counterparty">Counterparty</th>
+              <th data-key="tags">Tags</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <aside id="drilldown" class="drilldown">
+    <div class="drilldown-content card">
+      <div class="section-header">
+        <h3 id="drilldownTitle">Category Details</h3>
+        <button id="closeDrilldown" class="btn ghost">Close</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Debit</th>
+              <th>Credit</th>
+              <th>Running Balance</th>
+              <th>Category</th>
+              <th>Sub-Category</th>
+              <th>Counterparty</th>
+              <th>Source Account</th>
+              <th>Notes / Confidence</th>
+            </tr>
+          </thead>
+          <tbody id="drilldownBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </aside>
+
+  <script src="./classification0038.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
